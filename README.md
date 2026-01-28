@@ -21,12 +21,16 @@ src/
 ├── app/
 │   ├── AppNoFuncional.java      ← ❌ Intenta importar del default package
 │   ├── AppFuncional.java        ← ✅ Importa correctamente de bancos.*
-│   └── AppCorregido.java        ← ℹ️ Información sobre la solución
+│   ├── AppInfo.java             ← ℹ️ Información sobre la solución
+│   └── AppColisionNombres.java  ← ⚠️ Ejemplo de colisión de nombres
 │
 └── bancos/
     ├── EstadoCuenta.java        ← package bancos;
-    └── canarias/
-        └── CuentaBancaria.java  ← package bancos.canarias;
+    ├── canarias/
+    │   ├── CuentaBancaria.java  ← package bancos.canarias;
+    │   └── Cliente.java         ← Colisiona con bancos.legacy.Cliente
+    └── legacy/
+        └── Cliente.java         ← Colisiona con bancos.canarias.Cliente
 ```
 
 ---
@@ -179,6 +183,50 @@ java app.AppFuncional
 | Dejar clases sin package       | Declarar siempre un `package`    |
 | Usar atributos `public`        | Usar `private` + getters/setters |
 | Poner todo en el mismo paquete | Organizar en paquetes lógicos    |
+
+---
+
+## ⚠️ Colisión de Nombres
+
+### El problema
+
+Cuando **dos clases tienen el mismo nombre** en paquetes diferentes, no podemos importar ambas:
+
+```java
+import bancos.canarias.Cliente;
+import bancos.legacy.Cliente;    // ❌ ERROR: Cliente ya está definido
+```
+
+### Solución 1: Importar una, nombre completo para la otra
+
+```java
+import bancos.canarias.Cliente;  // Importamos esta
+
+public class App {
+    public static void main(String[] args) {
+        // Clase importada: usamos nombre simple
+        Cliente clienteModerno = new Cliente("12345678A", "María", "maria@email.com");
+
+        // Clase NO importada: usamos nombre completo
+        bancos.legacy.Cliente clienteLegacy = new bancos.legacy.Cliente(1001, "Juan Pérez");
+    }
+}
+```
+
+### Solución 2: Nombre completo para ambas
+
+```java
+// Sin imports de Cliente
+
+public class App {
+    public static void main(String[] args) {
+        bancos.canarias.Cliente moderno = new bancos.canarias.Cliente("12345678A", "María", "m@email.com");
+        bancos.legacy.Cliente legacy = new bancos.legacy.Cliente(1001, "Juan Pérez");
+    }
+}
+```
+
+> 📌 Ver ejemplo completo en `src/app/AppColisionNombres.java`
 
 ---
 
